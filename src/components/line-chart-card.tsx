@@ -25,19 +25,21 @@ export function LineChartCard({
   series,
   unit = "",
   yDomain,
+  xFormat = "HH:mm",
 }: {
   title: string;
   data: ChartPoint[];
   series: { key: string; label: string; color: string }[];
   unit?: string;
   yDomain?: [number | "auto", number | "auto"];
+  xFormat?: string;
 }) {
-  // Format time strings for the X-Axis (e.g., "16:20")
+  // Format time strings for the X-Axis (e.g., "16:20" or "Dec 30")
   const formatXAxis = (tickItem: string | number) => {
     if (!tickItem) return "";
     try {
       // new Date() handles both ISO strings and Unix timestamps correctly
-      return formatInTimeZone(new Date(tickItem), TZ, "HH:mm");
+      return formatInTimeZone(new Date(tickItem), TZ, xFormat);
     } catch {
       return String(tickItem);
     }

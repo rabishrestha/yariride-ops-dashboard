@@ -1,23 +1,52 @@
 import { NextRequest, NextResponse } from "next/server";
+import { authorizeApiRequest } from "@/lib/auth";
+import { findServer } from "@/lib/servers";
 
 export async function GET(req: NextRequest) {
-  const base = process.env.METRICS_API_URL;
-  const key = process.env.METRICS_API_KEY;
+  const auth = authorizeApiRequest(req);
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
 
-  if (!base || !key) {
+  const serverId = req.nextUrl.searchParams.get("server");
+  const server = findServer(serverId);
+
+  if (!server) {
     return NextResponse.json(
-      { error: "METRICS_API_URL or METRICS_API_KEY not configured" },
+      { error: `Unknown server: ${serverId}` },
+      { status: 400 },
+    );
+  }
+
+  if (!server.metricsUrl || !server.apiKey) {
+    return NextResponse.json(
+      {
+        error: `Metrics API URL or key not configured for server "${server.id}"`,
+      },
       { status: 500 },
     );
   }
 
-  const hours = req.nextUrl.searchParams.get("hours");
-  const url = hours ? `${base}/api/vitals?hours=${hours}` : `${base}/api/vitals`;
+  const hoursParam = req.nextUrl.searchParams.get("hours");
+  let url = `${server.metricsUrl}/api/vitals`;
+
+  if (hoursParam !== null) {
+    const hours = Number(hoursParam);
+    if (!Number.isFinite(hours) || hours <= 0 || hours > 720) {
+      return NextResponse.json(
+        { error: "Invalid hours parameter" },
+        { status: 400 },
+      );
+    }
+    const qs = new URLSearchParams({ hours: String(hours) });
+    url = `${url}?${qs.toString()}`;
+  }
 
   try {
     const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${key}` },
+      headers: { Authorization: `Bearer ${server.apiKey}` },
       cache: "no-store",
+      signal: AbortSignal.timeout(10000),
     });
 
     if (!res.ok) {

@@ -10,6 +10,8 @@ import { HealthCheckRow } from "@/components/health-check-row";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { HealthPayload } from "@/lib/types";
 import { RedisDetailCard } from "@/components/redis-detail-card";
+import { WebMonitorsCard } from "@/components/web-monitors-card";
+import { fetcher } from "@/lib/fetcher";
 import { formatUptime } from "@/lib/redis-parse";
 
 function useHealth(env: "prod" | "test") {
@@ -19,10 +21,8 @@ function useHealth(env: "prod" | "test") {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    fetch(`/api/health?env=${env}`)
-      .then((r) => r.json())
-      .then((d: HealthPayload) => {
+    fetcher<HealthPayload>(`/api/health?env=${env}`)
+      .then((d) => {
         if (!cancelled) {
           setData(d);
           setLoading(false);
@@ -36,7 +36,10 @@ function useHealth(env: "prod" | "test") {
     };
   }, [env, tick]);
 
-  const refresh = () => setTick((n) => n + 1);
+  const refresh = () => {
+    setLoading(true);
+    setTick((n) => n + 1);
+  };
   return { data, loading, refresh };
 }
 
@@ -153,13 +156,14 @@ export default function HealthPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold">API Health</h1>
+        <h1 className="text-2xl font-semibold">API & Web Health</h1>
         <p className="text-sm text-muted-foreground">
-          Live probe of <code>api.yariride.com/health</code> and{" "}
-          <code>api-test.yariride.com/health</code>. Requests are proxied
-          server-side and timed out at 8 s.
+          Live probes for API health endpoints and web applications (including
+          Flutter Web). Requests run server-side with an 8 s timeout.
         </p>
       </header>
+
+      <WebMonitorsCard />
 
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <StatusHeader

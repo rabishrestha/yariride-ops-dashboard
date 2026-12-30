@@ -1,17 +1,26 @@
 export async function fetcher<T>(url: string): Promise<T> {
-  const key = process.env.NEXT_PUBLIC_METRICS_KEY;
-
-  if (!key) {
-    throw new Error("NEXT_PUBLIC_METRICS_KEY is missing in .env.local");
-  }
-
   const res = await fetch(url, {
     cache: "no-store",
-    headers: {
-      Authorization: `Bearer ${key}`,
-    },
   });
 
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (res.status === 401) {
+    if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+      const next = encodeURIComponent(
+        window.location.pathname + window.location.search,
+      );
+      window.location.href = `/login?next=${next}`;
+    }
+    throw new Error("Unauthorized");
+  }
+
+  if (!res.ok) {
+    const payload = await res.json().catch(() => null);
+    const message =
+      payload && typeof payload.error === "string"
+        ? payload.error
+        : `HTTP ${res.status}`;
+    throw new Error(message);
+  }
+
   return res.json() as Promise<T>;
 }

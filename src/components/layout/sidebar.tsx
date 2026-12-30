@@ -1,22 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  Server,
-  Wrench,
-  ShieldAlert,
-  Activity,
-} from "lucide-react";
+import { Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const nav = [
-  { href: "/", label: "Overview", icon: LayoutDashboard },
-  { href: "/health", label: "API Health", icon: Activity },
-  { href: "/infra", label: "Infrastructure", icon: Server },
-  { href: "/housekeeping", label: "Housekeeping", icon: Wrench },
-  { href: "/security", label: "Security", icon: ShieldAlert },
-];
+import { NAV_ITEMS } from "@/components/layout/nav-items";
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -27,7 +14,7 @@ export function Sidebar() {
         <span className="font-semibold tracking-tight">Yari Ride Ops</span>
       </div>
       <nav className="flex-1 space-y-1 p-4">
-        {nav.map(({ href, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
           return (
             <Link
