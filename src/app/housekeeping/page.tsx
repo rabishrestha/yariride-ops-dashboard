@@ -25,6 +25,7 @@ import {
 import { useLatest } from "@/lib/hooks";
 import { useSelectedServer } from "@/components/server-context";
 import { LogSpaceWarning } from "@/components/log-space-warning";
+import { AlertsCard } from "@/components/alerts-card";
 import { fetcher } from "@/lib/fetcher";
 import type {
   ActionMode,
@@ -176,6 +177,8 @@ export default function HousekeepingPage() {
       {latest?.host && (
         <LogSpaceWarning host={latest.host} showHousekeepingLink={false} />
       )}
+
+      <AlertsCard />
 
       {mode === "preview" && (
         <Card className="border-amber-500/40 bg-amber-500/5">

@@ -10,7 +10,7 @@ const PUBLIC_PATHS = new Set(["/login"]);
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 
-  if (pathname.startsWith("/api/auth/")) {
+  if (pathname.startsWith("/api/auth/") || pathname === "/api/alerts/check") {
     return NextResponse.next();
   }
 
